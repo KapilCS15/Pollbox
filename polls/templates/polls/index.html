@@ -1,0 +1,114 @@
+{% load static %}<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>PollBox</title>
+  <meta name="description" content="Ask a question, collect votes, see the results.">
+  <script>
+    // Set the theme before first paint so there is no flash.
+    (function () {
+      var saved = null;
+      try { saved = localStorage.getItem("pollbox_theme"); } catch (e) {}
+      var dark = saved ? saved === "dark" : window.matchMedia("(prefers-color-scheme: dark)").matches;
+      document.documentElement.dataset.theme = dark ? "dark" : "light";
+    })();
+  </script>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,400..800&display=swap">
+  <link rel="stylesheet" href="{% static 'polls/style.css' %}">
+</head>
+<body>
+  <div class="page">
+    <header class="topbar">
+      <h1 class="brand">
+        <svg class="brand-mark" viewBox="0 0 24 24" width="26" height="26" aria-hidden="true">
+          <rect x="1.5" y="1.5" width="21" height="21" rx="6" fill="currentColor"/>
+          <path d="M7 12.5l3.4 3.4L17.5 8.5" fill="none" stroke="var(--accent-ink)" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/>
+        </svg>
+        pollbox
+      </h1>
+      <div class="topbar-actions">
+        <button type="button" id="theme-btn" class="icon-btn" aria-label="Switch between light and dark theme" title="Switch theme">
+          <svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true"><circle cx="12" cy="12" r="8.5" fill="none" stroke="currentColor" stroke-width="2"/><path d="M12 3.5a8.5 8.5 0 0 1 0 17z" fill="currentColor"/></svg>
+        </button>
+        <div id="auth-bar" class="auth-bar"></div>
+      </div>
+    </header>
+
+    <main>
+      <form id="composer" class="composer" autocomplete="off">
+        <label class="sr-only" for="composer-q">Your question</label>
+        <input id="composer-q" type="text" maxlength="200" placeholder="What do you want to ask?">
+        <button type="submit" class="btn primary">New poll</button>
+      </form>
+
+      <div class="toolbar">
+        <div class="tabs" role="group" aria-label="Which polls to show">
+          <button type="button" class="tab" data-tab="all" aria-pressed="true">All polls</button>
+          <button type="button" class="tab" data-tab="mine" aria-pressed="false">My polls</button>
+        </div>
+        <label class="sr-only" for="search">Search polls</label>
+        <input id="search" type="search" placeholder="Search polls" maxlength="100">
+      </div>
+
+      <section id="poll-list" class="poll-list" aria-live="polite" aria-busy="true">
+        <p class="status">Loading polls…</p>
+      </section>
+      <div class="more"><button type="button" id="more-btn" class="btn" hidden>Show more polls</button></div>
+    </main>
+  </div>
+
+  <dialog id="auth-dialog" aria-labelledby="auth-title">
+    <form id="auth-form" novalidate>
+      <div class="dlg-head">
+        <h2 id="auth-title">Log in</h2>
+        <button type="button" class="icon-btn" data-close aria-label="Close">
+          <svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"/></svg>
+        </button>
+      </div>
+      <p id="auth-note" class="note" hidden></p>
+      <label class="field"><span>Username</span>
+        <input id="auth-user" name="username" type="text" maxlength="150" autocomplete="username" autocapitalize="none" spellcheck="false" required>
+      </label>
+      <label class="field"><span>Password</span>
+        <input id="auth-pass" name="password" type="password" maxlength="128" autocomplete="current-password" required>
+      </label>
+      <p id="auth-hint" class="hint" hidden>Use at least 8 characters that aren't too common.</p>
+      <p id="auth-error" class="error" role="alert" hidden></p>
+      <div class="dlg-foot">
+        <button type="button" id="auth-switch" class="link-btn"></button>
+        <button type="submit" id="auth-submit" class="btn primary">Log in</button>
+      </div>
+    </form>
+  </dialog>
+
+  <dialog id="create-dialog" aria-labelledby="create-title">
+    <form id="create-form" novalidate>
+      <div class="dlg-head">
+        <h2 id="create-title">New poll</h2>
+        <button type="button" class="icon-btn" data-close aria-label="Close">
+          <svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"/></svg>
+        </button>
+      </div>
+      <label class="field"><span>Question</span>
+        <input id="create-q" type="text" maxlength="200" required>
+      </label>
+      <fieldset class="field">
+        <legend>Choices (2 to 6)</legend>
+        <div id="choice-list" class="choice-list"></div>
+        <button type="button" id="add-choice" class="link-btn">Add a choice</button>
+      </fieldset>
+      <p id="create-error" class="error" role="alert" hidden></p>
+      <div class="dlg-foot">
+        <button type="button" class="btn" data-close>Cancel</button>
+        <button type="submit" id="create-submit" class="btn primary">Create poll</button>
+      </div>
+    </form>
+  </dialog>
+
+  <div id="toasts" class="toasts" role="status" aria-live="polite"></div>
+  <script src="{% static 'polls/app.js' %}" defer></script>
+</body>
+</html>
