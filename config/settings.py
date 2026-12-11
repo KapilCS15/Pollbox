@@ -100,3 +100,5 @@ REST_FRAMEWORK = {
     # Login/register are rate limited to slow down password guessing.
     "DEFAULT_THROTTLE_RATES": {"auth": os.environ.get("POLLBOX_AUTH_RATE", "20/min")},
 }
+SECURE_PROXY_SSL_HEADER = ("HTTP_X_FORWARDED_PROTO", "https")
+CSRF_TRUSTED_ORIGINS = ["https://pollbox-1.onrender.com"]
